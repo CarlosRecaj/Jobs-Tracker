@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interactive and customizable job application and opportunity tracker dashboard." />
+  <title>Jobs Tracker — Job Search &amp; Application Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" data-tilt-3d data-tilt-max="10" aria-hidden="true">
+          <img src="assets/3d/j27-emblem.jpg" alt="" width="44" height="44" class="brand-logo-img" />
+        </div>
+        <div>
+          <h1 id="appTitle">Jobs Tracker</h1>
+          <p class="subtitle" id="appSubtitle">Customize this dashboard in <code>dashboard/config.js</code></p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnBackupState" class="btn btn-backup" title="Download a full backup of your local state (edits, manual entries, deleted items, and theme)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Save backup
+        </button>
+        <button id="btnRestoreState" class="btn btn-backup" title="Restore a backup created with Save backup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          Restore backup
+        </button>
+        <input type="file" id="restoreBackupInput" accept=".json,application/json" hidden />
+        <button id="btnAddOffer" class="btn btn-primary">+ Add Job</button>
+        <button id="btnImportJson" class="btn btn-secondary" title="Import a batch of jobs in JSON format">Import JSON</button>
+        <button id="btnExportCsv" class="btn btn-secondary" title="Export all data to tracker.csv">Export CSV</button>
+        <button id="btnExportJson" class="btn btn-secondary" title="Export updated jobs.json">Export JSON</button>
+        <button id="btnTheme" class="btn btn-icon" title="Toggle light or dark theme" aria-label="Toggle theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="Summary metrics">
+      <button type="button" class="kpi-card" data-kpi-status="ALL" aria-pressed="false">
+        <span class="kpi-label">Total jobs</span>
+        <strong class="kpi-value" id="kpiTotal">0</strong>
+        <span class="kpi-sub" id="kpiShown">0 shown</span>
+      </button>
+      <button type="button" class="kpi-card accent-blue" data-kpi-status="New" aria-pressed="false">
+        <span class="kpi-label">To review</span>
+        <strong class="kpi-value" id="kpiNew">0</strong>
+        <span class="kpi-sub">New leads</span>
+      </button>
+      <button type="button" class="kpi-card accent-amber" data-kpi-status="Saved" aria-pressed="false">
+        <span class="kpi-label">Saved</span>
+        <strong class="kpi-value" id="kpiSaved">0</strong>
+        <span class="kpi-sub">Shortlisted</span>
+      </button>
+      <button type="button" class="kpi-card accent-purple" data-kpi-status="Applied" aria-pressed="false">
+        <span class="kpi-label">Applied</span>
+        <strong class="kpi-value" id="kpiApplied">0</strong>
+        <span class="kpi-sub">Applications sent</span>
+      </button>
+      <button type="button" class="kpi-card accent-cyan" data-kpi-status="INTERVIEW_GROUP" aria-pressed="false">
+        <span class="kpi-label">OA &amp; interviews</span>
+        <strong class="kpi-value" id="kpiInterview">0</strong>
+        <span class="kpi-sub">Active process</span>
+      </button>
+      <button type="button" class="kpi-card accent-green" data-kpi-status="Offer" aria-pressed="false">
+        <span class="kpi-label">Offers</span>
+        <strong class="kpi-value" id="kpiOffer">0</strong>
+        <span class="kpi-sub" id="kpiOfferGoal">Target Goal</span>
+      </button>
+    </section>
+
+    <!-- Visual Analytics Bar -->
+    <section class="analytics-strip">
+      <div class="analytics-card">
+        <div class="analytics-header">
+          <h2>Distribution by track</h2>
+          <span class="muted-text" id="trackSummaryLabel">All tracks</span>
+        </div>
+        <div id="trackBars" class="track-bars"></div>
+      </div>
+      <div class="analytics-card">
+        <div class="analytics-header">
+          <h2>Location</h2>
+          <span class="muted-text" id="hubSummaryLabel">Click a hub on the map to filter</span>
+        </div>
+        <div id="mapWrap" class="map3d-wrap" data-tilt-3d data-tilt-max="5">
+          <img src="assets/3d/region-relief.jpg" alt="3D map with clickable hubs" width="640" height="480" class="map3d-img" />
+          <div id="hubMapPins" class="map3d-pins" role="group" aria-label="Filter by city or country on the map"></div>
+        </div>
+        <div id="regionBars" class="track-bars"></div>
+      </div>
+    </section>
+
+    <!-- Main View: Table -->
+    <main id="tableView" class="table-container hidden">
+      <table class="jobs-table">
+        <thead>
+          <tr>
+            <th>Company &amp; role</th>
+            <th>Track</th>
+            <th>Location</th>
+            <th>Start window</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Deadline</th>
+            <th class="col-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="jobsTableBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty-state hidden">
+        <div class="empty-3d-wrap" data-tilt-3d data-tilt-max="8">
+          <img src="assets/3d/empty-radar.jpg" alt="" width="96" height="96" loading="lazy" />
+        </div>
+        <p>No jobs match the current filters.</p>
+        <button id="btnClearFilters" class="btn btn-secondary">Clear filters</button>
+      </div>
+    </main>
+
+    <!-- Main View: Kanban -->
+    <main id="kanbanView" class="kanban-board" aria-label="Kanban View"></main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span>Base data in <code>data/jobs.js</code> and configuration in <code>dashboard/config.js</code>. Local changes are saved automatically in your browser (<code>localStorage</code>).</span>
+      <div class="footer-actions">
+        <button id="btnResetLocal" class="link-btn">Reset local changes</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Detail / Edit Drawer Modal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div id="offerSealBadge" class="offer-seal-badge hidden" data-tilt-3d data-tilt-max="10" title="Offer received">
+            <img src="assets/3d/offer-seal.jpg" alt="" width="40" height="40" />
+          </div>
+          <h2 id="modalTitle">Job Details</h2>
+        </div>
+        <button id="btnCloseModal" class="btn-close" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <form id="offerForm" class="modal-form">
+        <input type="hidden" id="fId" />
+        <div class="form-grid">
+          <label>
+            Company *
+            <input type="text" id="fCompany" required placeholder="e.g. Example Corp" />
+          </label>
+          <label>
+            Company sector
+            <input type="text" id="fCompanySector" placeholder="e.g. SaaS &amp; AI software" />
+          </label>
+          <label>
+            Role *
+            <input type="text" id="fRole" required placeholder="e.g. Software Engineer" />
+          </label>
+          <label>
+            Track *
+            <select id="fTrack" required></select>
+          </label>
+          <label>
+            Region *
+            <select id="fRegion" required></select>
+          </label>
+          <label>
+            Location (city / country) *
+            <input type="text" id="fLocation" required placeholder="e.g. Barcelona / Remote" />
+          </label>
+          <label>
+            Start window
+            <input type="text" id="fStartWindow" placeholder="e.g. Q3 2027" />
+          </label>
+          <label>
+            Status
+            <select id="fStatus"></select>
+          </label>
+          <label>
+            Priority (1 to 5)
+            <select id="fPriority">
+              <option value="5">5 (Top)</option>
+              <option value="4">4 (High)</option>
+              <option value="3">3 (Medium)</option>
+              <option value="2">2 (Low)</option>
+              <option value="1">1 (Exploratory)</option>
+            </select>
+          </label>
+          <label>
+            Date applied
+            <input type="date" id="fDateApplied" />
+          </label>
+          <label>
+            Deadline
+            <input type="text" id="fDeadline" placeholder="e.g. 2027-01-31 or Rolling" />
+          </label>
+        </div>
+
+        <label class="full-width">
+          Direct link (URL)
+          <input type="url" id="fUrl" placeholder="https://..." />
+        </label>
+
+        <label class="full-width">
+          Next step
+          <input type="text" id="fNextStep" placeholder="e.g. Tailor resume / Prepare technical interview" />
+        </label>
+
+        <label class="full-width">
+          ATS keywords (comma-separated)
+          <input type="text" id="fAtsKeywords" placeholder="Python, SQL, React, Git..." />
+        </label>
+
+        <label class="full-width">
+          Tags (comma-separated)
+          <input type="text" id="fTags" placeholder="Full-time, Remote, New Grad" />
+        </label>
+
+        <label class="full-width">
+          Notes
+          <textarea id="fNotes" rows="3" placeholder="Role details, estimated salary, contacts, requirements..."></textarea>
+        </label>
+
+        <div class="modal-footer">
+          <button type="button" id="btnDeleteOffer" class="btn btn-danger hidden">Delete</button>
+          <div class="modal-footer-right">
+            <a id="btnOpenLinkModal" href="#" target="_blank" rel="noopener" class="btn btn-secondary hidden">Open Listing</a>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Import JSON Batch Modal -->
+  <div id="importModalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+      <div class="modal-header">
+        <h2 id="importModalTitle">Import jobs from JSON</h2>
+        <button id="btnCloseImportModal" class="btn-close" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-form">
+        <p class="import-help">
+          Paste a JSON array of job listings (or upload a <code>.json</code> file). Duplicates matching by URL, ID, or company+role are detected automatically without overwriting your progress.
+        </p>
+
+        <div class="import-file-row">
+          <label class="file-picker-label">
+            <span>Upload .json file</span>
+            <input type="file" id="importFileInput" accept=".json,application/json" />
+          </label>
+          <button type="button" id="btnCopySchema" class="btn btn-secondary btn-sm">Copy JSON template</button>
+        </div>
+
+        <label class="full-width">
+          Jobs JSON
+          <textarea id="importJsonInput" class="mono-textarea" rows="10" placeholder='[
+  {
+    "company": "Example Corp",
+    "companySector": "Short sector description",
+    "role": "Role Title",
+    "track": "AI / Data",
+    "location": "Barcelona",
+    "region": "Local",
+    "url": "https://...",
+    "priority": 5,
+    "atsKeywords": ["Python", "SQL", "Git"],
+    "tags": ["Full-time", "New Grad"],
+    "notes": "Optional notes"
+  }
+]'></textarea>
+        </label>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="importOverwriteDupes" />
+          <span>Update listing details if a duplicate already exists (keeps your current status)</span>
+        </label>
+
+        <details class="schema-details">
+          <summary>View supported fields (optional fields are filled automatically)</summary>
+          <pre id="importSchemaPreview" class="schema-pre"></pre>
+        </details>
+
+        <div id="importFeedback" class="import-feedback hidden" role="status"></div>
+
+        <div class="modal-footer">
+          <button type="button" id="btnCancelImport" class="btn btn-secondary">Close</button>
+          <div class="modal-footer-right">
+            <button type="button" id="btnConfirmImport" class="btn btn-primary">Import Jobs</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="lib/tilt3d.js"></script>
+  <script src="config.js"></script>
+  <script src="../data/jobs.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

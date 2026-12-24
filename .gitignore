@@ -1,0 +1,16 @@
+# Secrets and local files
+.env
+.env.*
+*.local
+
+# Local backups exported from the dashboard
+*-backup-*.json
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors / IDEs
+.vscode/
+.idea/

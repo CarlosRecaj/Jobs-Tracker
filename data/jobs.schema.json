@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/jobs-tracker/jobs.schema.json",
+  "title": "Jobs Tracker Listings",
+  "description": "Schema for data/jobs.json and the dashboard's Import JSON modal.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["company", "role"],
+    "additionalProperties": true,
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Unique identifier (auto-generated on import if omitted)."
+      },
+      "company": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Employer name."
+      },
+      "companySector": {
+        "type": "string",
+        "description": "Short 3-8 word description of what the company does."
+      },
+      "role": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Exact job title."
+      },
+      "track": {
+        "type": "string",
+        "description": "Must match a track name in dashboard/config.js."
+      },
+      "location": {
+        "type": "string",
+        "description": "City, country, or Remote."
+      },
+      "region": {
+        "type": "string",
+        "description": "Must match a region name in dashboard/config.js (e.g. Local or International)."
+      },
+      "startWindow": {
+        "type": "string",
+        "description": "Expected start window (e.g. Q3 2027, Immediate)."
+      },
+      "status": {
+        "type": "string",
+        "description": "Must match a status value in dashboard/config.js.",
+        "default": "New"
+      },
+      "priority": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5,
+        "default": 4,
+        "description": "Priority score from 1 (lowest) to 5 (highest)."
+      },
+      "dateAdded": {
+        "type": "string",
+        "description": "ISO date YYYY-MM-DD when the listing was added."
+      },
+      "dateApplied": {
+        "type": "string",
+        "description": "ISO date YYYY-MM-DD when applied, or empty string."
+      },
+      "deadline": {
+        "type": "string",
+        "description": "Closing date (YYYY-MM-DD) or Rolling."
+      },
+      "nextStep": {
+        "type": "string",
+        "description": "Immediate next action."
+      },
+      "url": {
+        "type": "string",
+        "description": "Direct link to the job posting."
+      },
+      "atsKeywords": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "4-6 core technical or domain keywords for resume tailoring."
+      },
+      "tags": {
+        "type": "array",
+        "items": { "type": "string" },
+        "description": "Short metadata tags (e.g. Full-time, Remote, 0 YoE)."
+      },
+      "notes": {
+        "type": "string",
+        "description": "Free-form notes about salary, contacts, or requirements."
+      }
+    }
+  }
+}
